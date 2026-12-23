@@ -1,0 +1,26 @@
+{
+    "name": "Youtube Timer",
+    "author": "JPS",
+    "version": "1.0.0",
+    "manifest_version": 3,
+    "description": "A timer function to pause and/or mute youtube videos",
+    "icons": {
+        "16": "icon16.png", 
+        "48": "icon48.png",
+        "128": "icon128.png"
+    },
+    "action": {
+        "default_popup": "popup.html"
+    },
+    "content_scripts": [
+        {
+            "matches": ["https://*.youtube.com/*"],
+            "js": ["content.js"],
+            "run_at": "document_idle"
+        }
+    ],
+    "permissions": ["storage", "alarms", "activeTab", "scripting"]
+
+
+
+}
