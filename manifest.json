@@ -4,6 +4,9 @@
     "version": "1.0.0",
     "manifest_version": 3,
     "description": "A timer function to pause and/or mute youtube videos",
+    "background": {
+        "service_worker": "background.js"
+    },
     "icons": {
 
     },

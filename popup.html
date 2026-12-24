@@ -18,6 +18,23 @@
             value="100"
         >
 
+        <h2>Sleep Timer</h2>
+
+        <label for="timerMinutes">Minutes:</label>
+
+        <input
+            type="number"
+            id="timerMinutes"
+            min="1"
+            max="1440"
+            value="30"
+        >
+
+        <button id="startTimerBtn">Start Timer</button>
+        <button id="cancelTimerBtn">Cancel Timer</button>
+
+        <p id="timerStatus"></p>
+
         <script src="popup.js"></script>
     </body>
 </html>
