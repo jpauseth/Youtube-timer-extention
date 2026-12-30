@@ -6,40 +6,89 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
         case "startTimer":
 
-                    if (
-            !Number.isFinite(message.minutes) ||
-            message.minutes < 1 ||
-            message.minutes > 1440 ||
-            !Number.isInteger(message.tabId)
-        ) {
-            sendResponse({
-                success: false,
-                error: "Invalid timer parameters"
-            });
-            return;
-        }
+            if (
+                !Number.isFinite(message.endTime) ||
+                message.endTime <= Date.now() ||
+                !Number.isInteger(message.tabId)
+            ) {
+                sendResponse({
+                    success: false,
+                    error: "Invalid timer parameters"
+                });
 
-            chrome.alarms.create(alarmName, {
-                delayInMinutes: message.minutes
+                return;
+            }
+
+            chrome.tabs.sendMessage(message.tabId, {
+                action: message.fade ? "startFade" : "stopFade",
+                endTime: message.endTime,
+                restoreOriginal: true
+            })
+            .then(response => {
+
+                if (!response?.success) {
+                    throw new Error(response?.error ?? "Could not configure fade");
+                }
+
+                return chrome.alarms.create(alarmName, {
+                    when: message.endTime
+                });
+
             })
             .then(() => {
-                sendResponse({ success: true });
+                sendResponse({
+                    success: true,
+                    endTime: message.endTime
+                });
             })
             .catch(error => {
-                sendResponse({ success: false, error: error.message });
+                sendResponse({
+                    success: false,
+                    error: error.message
+                });
             });
 
             return true;
 
 
+            
         case "cancelTimer":
 
             chrome.alarms.clear(alarmName)
                 .then(() => {
+                    return chrome.tabs.sendMessage(message.tabId, {
+                        action: "stopFade",
+                        restoreOriginal: true
+                    });
+                })
+                .then(() => {
                     sendResponse({ success: true });
                 })
                 .catch(error => {
-                    sendResponse({ success: false, error: error.message });
+                    sendResponse({
+                        success: false,
+                        error: error.message
+                    });
+                });
+
+            return true;
+
+
+
+        case "getTimer":
+
+            chrome.alarms.get(alarmName)
+                .then(alarm => {
+                    sendResponse({
+                        success: true,
+                        endTime: alarm?.scheduledTime ?? null
+                    });
+                })
+                .catch(error => {
+                    sendResponse({
+                        success: false,
+                        error: error.message
+                    });
                 });
 
             return true;
@@ -56,7 +105,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
 
     try {
         const response = await chrome.tabs.sendMessage(tabId, {
-            action: "pause"
+            action: "finishTimer"
         });
 
         console.log("Sleep timer finished:", response);

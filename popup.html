@@ -20,20 +20,33 @@
 
         <h2>Sleep Timer</h2>
 
-        <label for="timerMinutes">Minutes:</label>
+        <label for="timerMode">Timer Mode:</label>
 
-        <input
-            type="number"
-            id="timerMinutes"
-            min="1"
-            max="1440"
-            value="30"
-        >
+        <select id="timerMode">
+            <option value="seconds">Seconds</option>
+            <option value="minutes">Minutes</option>
+            <option value="clock">Clock</option>
+        </select>
 
+        <div id="durationContainer">
+            <label for="timerDuration">Duration</label>
+            <input type="number" id="timerDuration" min="1" value="30">
+        </div>
+
+        <div id="clockContainer" hidden>
+            <label for="timerClock">Stop at:</label>
+            <input type="time" id="timerClock" value="23:45">
+        </div>
+
+        <label>
+            <input type="checkbox" id="fadeVolume">
+            Gradually reduce volume
+        </label>
+        
         <button id="startTimerBtn">Start Timer</button>
         <button id="cancelTimerBtn">Cancel Timer</button>
 
-        <p id="timerStatus"></p>
+        <p id="timerStatus">No active timer</p>
 
         <script src="popup.js"></script>
     </body>

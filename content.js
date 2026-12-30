@@ -1,6 +1,8 @@
 console.log("Content script initialized", Date.now());
 
 let targetVolume = null;
+let fadeInterval = null;
+let fadeState = null;
 
 function getVideo() {
     const videos = document.querySelectorAll("video.html5-main-video");
@@ -34,6 +36,86 @@ function restoreVolume(event) {
     }
 }
 
+function startFade(endTime) {
+
+    stopFade();
+
+    const fadeDuration = 10 * 1000;
+
+    fadeState = {
+        startTime: Math.max(
+            Date.now(),
+            endTime - fadeDuration
+        ),
+        endTime: endTime,
+        startVolume: null
+    };
+
+    function updateFade() {
+
+        const now = Date.now();
+
+        if (now < fadeState.startTime) {
+            return;
+        }
+
+        const currentVideo = getVideo();
+
+        if (fadeState.startVolume === null) {
+
+            if (!currentVideo) {
+                return;
+            }
+
+            fadeState.startVolume = currentVideo.volume;
+        }
+
+        const totalTime =
+            fadeState.endTime - fadeState.startTime;
+
+        const remainingTime =
+            fadeState.endTime - now;
+
+        const ratio = Math.max(
+            0, Math.min(1, remainingTime / totalTime)
+        );
+
+        targetVolume = fadeState.startVolume * ratio;
+
+        if (currentVideo) {
+            currentVideo.volume = targetVolume;
+        }
+    }
+
+    fadeInterval = setInterval(updateFade, 250);
+
+    updateFade();
+}
+
+function stopFade(restoreOriginal = false) {
+
+    clearInterval(fadeInterval);
+    fadeInterval = null;
+
+    if (fadeState) {
+
+        const originalVolume = fadeState.startVolume;
+
+        fadeState = null;
+        targetVolume = null;
+
+        const video = getVideo();
+
+        if (
+            restoreOriginal &&
+            video &&
+            Number.isFinite(originalVolume)
+        ) {
+            video.volume = originalVolume;
+        }
+    }
+}
+
 document.addEventListener("loadedmetadata", restoreVolume, true);
 
 document.addEventListener("playing", restoreVolume, true);
@@ -41,6 +123,37 @@ document.addEventListener("playing", restoreVolume, true);
 document.addEventListener("volumechange", restoreVolume, true);
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+
+    if (message.action === "stopFade") {
+
+        stopFade(message.restoreOriginal === true);
+
+        sendResponse({ success: true });
+        return;
+    }
+
+
+    if (message.action === "finishTimer") {
+
+        const video = getVideo();
+        const wasFading = fadeState !== null;
+
+        if (video) {
+            video.pause();
+        }
+
+        stopFade();
+
+        if (video && wasFading) {
+            video.volume = 0;
+        }
+
+        sendResponse({
+            success: Boolean(video)
+        });
+
+        return;
+    }
 
     const video = getVideo();
 
@@ -77,6 +190,22 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
                 targetVolume = Math.max(0, Math.min(1, message.value));
                 video.volume = targetVolume;
             }
+            break;
+
+        case "startFade":
+
+            if (
+                !Number.isFinite(message.endTime) ||
+                message.endTime <= Date.now()
+            ) {
+                sendResponse({
+                    success: false,
+                    error: "Invalid fade duration"
+                });
+                return;
+            }
+
+            startFade(message.endTime);
             break;
 
         default:

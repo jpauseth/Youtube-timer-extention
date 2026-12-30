@@ -3,7 +3,7 @@
     "author": "JPS",
     "version": "1.0.0",
     "manifest_version": 3,
-    "description": "A timer function to pause and/or mute youtube videos",
+    "description": "Fall asleep to Youtube videos, with a timer to stop the video after you fall asleep. ",
     "background": {
         "service_worker": "background.js"
     },
