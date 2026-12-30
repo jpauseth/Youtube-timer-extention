@@ -35,11 +35,33 @@
             <div class="splitButtons">
 
                 <button id="countdownBtn">
-                    Select countdown time
+
+                    Countdown
+
+                    <svg viewBox="0 0 24 24" class="buttonIcon"
+                        aria-hidden="true">
+
+                        <path d="M6 3h12M6 21h12
+                                M7 3v4l5 5-5 5v4
+                                M17 3v4l-5 5 5 5v4"/>
+
+                    </svg>
+
                 </button>
 
                 <button id="clockBtn">
-                    Select clock time
+
+                    Time
+
+                    <svg viewBox="0 0 24 24" class="buttonIcon"
+                        aria-hidden="true">
+
+                        <circle cx="12" cy="12" r="9"/>
+
+                        <path d="M12 6v6l4 2"/>
+
+                    </svg>
+
                 </button>
 
             </div>
@@ -91,7 +113,7 @@
 
                 <label class="fadeSettings">
 
-                    Fade volume at the end
+                    Enable fade
 
                     <input
                         type="checkbox"
@@ -127,11 +149,7 @@
 
             </div>
 
-            <div class="splitButtons">
-
-                <button id="pauseTimerBtn" disabled>
-                    Pause timer
-                </button>
+            <div class="cancelButton">
 
                 <button id="cancelTimerBtn">
                     Cancel timer

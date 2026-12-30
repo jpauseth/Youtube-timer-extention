@@ -131,6 +131,17 @@ button:focus-visible {
     outline-offset: -2px;
 }
 
+#startTimerBtn,
+#cancelTimerBtn {
+    height: 48px;
+
+    font-size: 16px;
+    font-weight: 600;
+}
+
+#backBtn {
+    flex: 0 0 56px;
+}
 
 .splitButtons {
     display: flex;
@@ -152,9 +163,25 @@ button:focus-visible {
 }
 
 
+.cancelButton {
+    display: flex;
+
+    width: calc(100% - 66px);
+    margin: 0 auto;
+}
+
+.cancelButton button {
+    flex: 1;
+
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+
+
 .setupPanel {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 15px;
 
     padding: 14px;
@@ -175,16 +202,39 @@ button:focus-visible {
 .timeSettings label {
     display: block;
     margin-bottom: 8px;
+    line-height: 20px;
 
     font-size: 16px;
     font-weight: 600;
 }
 
+#homeScreen button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.buttonIcon {
+    width: 24px;
+    height: 24px;
+
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
 
 input[type="number"],
 input[type="time"] {
     width: 100%;
     padding: 8px;
+    height: 40px;
 
     font: inherit;
     font-size: 18px;
@@ -207,15 +257,21 @@ input[type="time"] {
 
 
 .fadeSettings {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-rows: 20px 40px;
+    justify-items: center;
     align-items: center;
     gap: 8px;
 
-    width: 75px;
+    width: 92px;
+    flex-shrink: 0;
 
     text-align: center;
-    font-size: 12px;
+
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+    white-space: nowrap;
 }
 
 
