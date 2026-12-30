@@ -1,0 +1,296 @@
+:root {
+    --background: #e6e6e6;
+    --panel: #f8f8f8;
+    --input-background: #ffffff;
+    --text: #171717;
+    --secondary-text: #606060;
+    --border: #aaaaaa;
+    --hover: #dddddd;
+    --accent: #cc0000;
+    --accent-hover: #ae0000;
+
+    color-scheme: light;
+}
+
+
+:root[data-theme="dark"] {
+    --background: #121212;
+    --panel: #242424;
+    --input-background: #181818;
+    --text: #eeeeee;
+    --secondary-text: #aaaaaa;
+    --border: #505050;
+    --hover: #343434;
+    --accent: #990d13;
+    --accent-hover: #b5141b;
+
+    color-scheme: dark;
+}
+
+
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+
+body {
+    width: 340px;
+    margin: 0;
+
+    font-family: Arial, sans-serif;
+
+    background: var(--background);
+    color: var(--text);
+}
+
+
+header {
+    display: flex;
+    align-items: center;
+
+    min-height: 58px;
+    padding: 12px 16px;
+
+    background: var(--accent);
+}
+
+
+.logoBadge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: var(--panel);
+
+    padding: 5px 12px;
+    border-radius: 10px;
+}
+
+
+.headerLogo {
+    display: block;
+
+    height: 34px;
+    width: auto;
+
+    object-fit: contain;
+}
+
+
+.darkLogo {
+    display: none;
+}
+
+
+:root[data-theme="dark"] .lightLogo {
+    display: none;
+}
+
+
+:root[data-theme="dark"] .darkLogo {
+    display: block;
+}
+
+
+main {
+    padding: 14px;
+}
+
+
+button {
+    font: inherit;
+    font-size: 14px;
+
+    padding: 14px 10px;
+
+    background: var(--panel);
+    color: var(--text);
+
+    border: none;
+    cursor: pointer;
+}
+
+
+button:hover:not(:disabled) {
+    background: var(--hover);
+}
+
+
+button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+
+button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+
+.splitButtons {
+    display: flex;
+
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+
+.splitButtons button {
+    flex: 1;
+    min-height: 80px;
+}
+
+
+.splitButtons button + button {
+    border-left: 1px solid var(--border);
+}
+
+
+.setupPanel {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    padding: 14px;
+
+    background: var(--panel);
+
+    border: 1px solid var(--border);
+    border-radius: 14px;
+}
+
+
+.timeSettings {
+    flex: 1;
+    min-width: 0;
+}
+
+
+.timeSettings label {
+    display: block;
+    margin-bottom: 8px;
+
+    font-size: 16px;
+    font-weight: 600;
+}
+
+
+input[type="number"],
+input[type="time"] {
+    width: 100%;
+    padding: 8px;
+
+    font: inherit;
+    font-size: 18px;
+
+    background: var(--input-background);
+    color: var(--text);
+
+    border: 1px solid var(--border);
+    border-radius: 6px;
+}
+
+
+.unit {
+    display: block;
+    margin-top: 5px;
+
+    font-size: 12px;
+    color: var(--secondary-text);
+}
+
+
+.fadeSettings {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+
+    width: 75px;
+
+    text-align: center;
+    font-size: 12px;
+}
+
+
+input[type="checkbox"] {
+    width: 23px;
+    height: 23px;
+    margin: 0;
+
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+
+.setupActions {
+    display: flex;
+    gap: 10px;
+
+    margin-top: 12px;
+}
+
+
+.setupActions button {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+
+.primary {
+    flex: 1;
+
+    background: var(--accent);
+    color: white;
+}
+
+
+.primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+}
+
+
+.timerPanel {
+    padding: 18px 12px;
+    margin-bottom: 12px;
+
+    background: var(--panel);
+    text-align: center;
+
+    border: 1px solid var(--border);
+    border-radius: 14px;
+}
+
+
+.timerPanel span {
+    font-size: 13px;
+    color: var(--secondary-text);
+}
+
+
+#timerStatus {
+    margin: 8px 0 0;
+
+    font-size: 36px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+
+#feedback {
+    font-size: 12px;
+    color: var(--secondary-text);
+    text-align: center;
+    margin: 10px 0 0;
+}
+
+
+#feedback:empty {
+    display: none;
+}

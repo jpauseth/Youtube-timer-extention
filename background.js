@@ -1,4 +1,4 @@
-const fadeDuration = 10 * 1000;
+const fadeDuration = 10 * 60 * 1000;
 
 chrome.runtime.onMessage.addListener(
     (message, sender, sendResponse) => {

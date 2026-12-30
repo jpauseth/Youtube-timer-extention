@@ -139,6 +139,19 @@ document.addEventListener("volumechange", restoreVolume, true);
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
+    if (message.action === "getTheme") {
+
+        const isDark =
+            document.documentElement.hasAttribute("dark");
+
+        sendResponse({
+            success: true,
+            theme: isDark ? "dark" : "light"
+        });
+
+        return;
+    }
+
     if (message.action === "stopFade") {
 
         stopFade(

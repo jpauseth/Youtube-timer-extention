@@ -1,53 +1,151 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <title>YouTube Timer</title>
-    </head>
-    <body>
-        <h1>YouTube Timer</h1>
+<head>
+    <meta charset="UTF-8">
+    <title>YouTube Timer</title>
+    <link rel="stylesheet" href="popup.css">
+</head>
 
-        <button id="playBtn">Play</button>
-        <button id="pauseBtn">Pause</button>
-        <label for="volumeSlider">Volume</label>
-        <input
-            type="range"
-            id="volumeSlider"
-            min="0"
-            max="100"
-            value="100"
-        >
+<body>
 
-        <h2>Sleep Timer</h2>
+    <header>
+        <div class="logoBadge">
 
-        <label for="timerMode">Timer Mode:</label>
+            <img
+                src="YouSleep_inverse_header_safe.png"
+                alt="YouSleep"
+                class="headerLogo lightLogo"
+            >
 
-        <select id="timerMode">
-            <option value="seconds">Seconds</option>
-            <option value="minutes">Minutes</option>
-            <option value="clock">Clock</option>
-        </select>
+            <img
+                src="YouSleep_header_safe.png"
+                alt="YouSleep"
+                class="headerLogo darkLogo"
+            >
 
-        <div id="durationContainer">
-            <label for="timerDuration">Duration</label>
-            <input type="number" id="timerDuration" min="1" value="30">
         </div>
+    </header>
 
-        <div id="clockContainer" hidden>
-            <label for="timerClock">Stop at:</label>
-            <input type="time" id="timerClock" value="23:45">
-        </div>
+    <main>
 
-        <label>
-            <input type="checkbox" id="fadeVolume">
-            Gradually reduce volume
-        </label>
-        
-        <button id="startTimerBtn">Start Timer</button>
-        <button id="cancelTimerBtn">Cancel Timer</button>
+        <!-- Home screen -->
 
-        <p id="timerStatus">No active timer</p>
+        <section id="homeScreen">
 
-        <script src="popup.js"></script>
-    </body>
+            <div class="splitButtons">
+
+                <button id="countdownBtn">
+                    Select countdown time
+                </button>
+
+                <button id="clockBtn">
+                    Select clock time
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- Timer setup screen -->
+
+        <section id="setupScreen" hidden>
+
+            <div class="setupPanel">
+
+                <div class="timeSettings">
+
+                    <div id="durationContainer">
+
+                        <label for="timerDuration">
+                            Countdown time
+                        </label>
+
+                        <input
+                            type="number"
+                            id="timerDuration"
+                            min="1"
+                            max="1440"
+                            value="30"
+                        >
+
+                        <span class="unit">Minutes</span>
+
+                    </div>
+
+                    <div id="clockContainer" hidden>
+
+                        <label for="timerClock">
+                            Clock time
+                        </label>
+
+                        <input
+                            type="time"
+                            id="timerClock"
+                            value="00:00"
+                        >
+
+                    </div>
+
+                </div>
+
+                <label class="fadeSettings">
+
+                    Fade volume at the end
+
+                    <input
+                        type="checkbox"
+                        id="fadeVolume"
+                    >
+
+                </label>
+
+            </div>
+
+            <div class="setupActions">
+
+                <button id="backBtn">Back</button>
+
+                <button id="startTimerBtn" class="primary">
+                    Start timer
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- Active timer screen -->
+
+        <section id="activeScreen" hidden>
+
+            <div class="timerPanel">
+
+                <span>Time remaining</span>
+
+                <p id="timerStatus">00:00:00</p>
+
+            </div>
+
+            <div class="splitButtons">
+
+                <button id="pauseTimerBtn" disabled>
+                    Pause timer
+                </button>
+
+                <button id="cancelTimerBtn">
+                    Cancel timer
+                </button>
+
+            </div>
+
+        </section>
+
+        <p id="feedback" role="status"></p>
+
+    </main>
+
+    <script src="popup.js"></script>
+
+</body>
 </html>
