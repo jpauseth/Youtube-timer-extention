@@ -1,12 +1,23 @@
+/** 
+ * Handles the extention popup, timer configuration,
+ * screen navigation, countdown display, and theme selection.
+ * 
+ * The popup does not own the timer. Timer execution is
+ * managed by the background service worker.
+*/
+
+// Stores the currently selected timer mode: minutes or clock time.
 let timerMode = null;
+
+// Reference to the interval responsible for the visual countdown.
 let countdownInterval = null;
 
+// References to the UI elements used for countdown and feedback.
 const timerStatus = document.getElementById("timerStatus");
 const feedback = document.getElementById("feedback");
 
 
-// Communication with background
-
+//Confirms target tab/window, and informs background runner
 async function sendTimerAction(action, endTime, fade = false) {
 
     const [tab] = await chrome.tabs.query({
@@ -23,8 +34,8 @@ async function sendTimerAction(action, endTime, fade = false) {
 }
 
 
-// Screen management
-
+//Configures what page/screen of extention is shown and hidden. 
+//Logic is mapped in ReadMe.
 function showScreen(screenId) {
 
     const screens = [
@@ -41,7 +52,12 @@ function showScreen(screenId) {
     feedback.textContent = "";
 }
 
-
+/**
+ * Configures the timer setup screen based on the selected mode.
+ * Displays the appropriate input fields and hides unused controls.
+ *
+ * @param {string} mode - The selected timer mode ("minutes" or "clock").
+ */
 function selectMode(mode) {
 
     timerMode = mode;
@@ -76,8 +92,16 @@ document.getElementById("backBtn")
     });
 
 
-// Calculate timer end time
 
+/**
+ * Converts either a countdown duration or a local clock time
+ * into an absolute Unix timestamp in milliseconds.
+ * 
+ * Clock times that have allready passed are scheduled for
+ * the next day. 
+ * 
+ * @returns {number} - The calculated timers expiration time.
+ */
 function getTimerEndTime() {
 
     if (timerMode === "clock") {
@@ -136,7 +160,7 @@ function formatTime(milliseconds) {
         .join(":");
 }
 
-
+//ends the countdown and resets
 function stopCountdown() {
 
     clearInterval(countdownInterval);
@@ -144,6 +168,13 @@ function stopCountdown() {
 }
 
 
+/**
+ * Displays the remaining time based on the scheduled
+ * expiration timestamp. This interval is only responsible 
+ * for the visual countdown.
+ * 
+ * @param {number} endTime - Timer expiration timestamp.
+ */
 function startCountdown(endTime) {
 
     stopCountdown();

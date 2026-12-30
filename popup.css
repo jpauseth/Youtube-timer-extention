@@ -1,3 +1,4 @@
+/* Theme variables and dark mode */
 :root {
     --background: #e6e6e6;
     --panel: #f8f8f8;
@@ -28,6 +29,9 @@
 }
 
 
+
+
+/* Global layout */
 * {
     box-sizing: border-box;
 }
@@ -47,7 +51,14 @@ body {
     color: var(--text);
 }
 
+main {
+    padding: 14px;
+}
 
+
+
+
+/* Header and branding */
 header {
     display: flex;
     align-items: center;
@@ -96,11 +107,10 @@ header {
 }
 
 
-main {
-    padding: 14px;
-}
 
 
+
+/* Shared button styles */
 button {
     font: inherit;
     font-size: 14px;
@@ -139,10 +149,36 @@ button:focus-visible {
     font-weight: 600;
 }
 
-#backBtn {
-    flex: 0 0 56px;
+.buttonIcon {
+    width: 24px;
+    height: 24px;
+
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
+.primary {
+    flex: 1;
+
+    background: var(--accent);
+    color: white;
+}
+
+
+.primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+}
+
+
+
+
+
+
+/* Home screen */
 .splitButtons {
     display: flex;
 
@@ -162,23 +198,21 @@ button:focus-visible {
     border-left: 1px solid var(--border);
 }
 
-
-.cancelButton {
+#homeScreen button {
     display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
 
-    width: calc(100% - 66px);
-    margin: 0 auto;
-}
-
-.cancelButton button {
-    flex: 1;
-
-    border: 1px solid var(--border);
-    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
 }
 
 
 
+
+
+/* Timer configuration */
 .setupPanel {
     display: flex;
     align-items: flex-start;
@@ -206,28 +240,6 @@ button:focus-visible {
 
     font-size: 16px;
     font-weight: 600;
-}
-
-#homeScreen button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-
-    font-size: 16px;
-    font-weight: 600;
-}
-
-.buttonIcon {
-    width: 24px;
-    height: 24px;
-
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-
-    stroke-linecap: round;
-    stroke-linejoin: round;
 }
 
 input[type="number"],
@@ -298,20 +310,15 @@ input[type="checkbox"] {
     border-radius: 10px;
 }
 
-
-.primary {
-    flex: 1;
-
-    background: var(--accent);
-    color: white;
+#backBtn {
+    flex: 0 0 56px;
 }
 
 
-.primary:hover:not(:disabled) {
-    background: var(--accent-hover);
-}
 
 
+
+/* Active timer display */
 .timerPanel {
     padding: 18px 12px;
     margin-bottom: 12px;
@@ -338,7 +345,24 @@ input[type="checkbox"] {
     font-variant-numeric: tabular-nums;
 }
 
+.cancelButton {
+    display: flex;
 
+    width: calc(100% - 66px);
+    margin: 0 auto;
+}
+
+.cancelButton button {
+    flex: 1;
+
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+
+
+
+/* Status and feedback messages */
 #feedback {
     font-size: 12px;
     color: var(--secondary-text);
@@ -350,3 +374,4 @@ input[type="checkbox"] {
 #feedback:empty {
     display: none;
 }
+

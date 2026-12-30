@@ -1,9 +1,28 @@
+/**
+ * Content script responsible for interacting with YouTube's
+ * HTML video player, applying volume fades, restoring playback
+ * settings and detecting YouTube's current color theme.
+ */
+
 console.log("Content script initialized", Date.now());
 
+//The current volume enforced by the extention
 let targetVolume = null;
+//Reference to the interval that updates the fade
 let fadeInterval = null;
+//Current fade configuration and original playback settings
 let fadeState = null;
 
+
+/**
+ * Finds the visible YouTube video element.
+ *
+ * I found that YouTube may contain multiple video elements, including
+ * hidden players. Hidden elements are therefore excluded.
+ *
+ * @returns {HTMLVideoElement|undefined} The visible video, and bypases
+ * the hidden "empty" ones.
+ */
 function getVideo() {
     const videos = document.querySelectorAll("video.html5-main-video");
 
@@ -13,6 +32,12 @@ function getVideo() {
     );
 }
 
+/**
+ * Reapplies the target volume when YouTube changes playback
+ * state or resets the player's volume during navigation.
+ *
+ * @param {Event} event - The media event being handled.
+ */
 function restoreVolume(event) {
     const video = event.target;
 
@@ -23,6 +48,7 @@ function restoreVolume(event) {
         video.clientWidth > 0 &&
         video.clientHeight > 0
     ) {
+        //avoid unnecessary alignments for negligible differences
         if (Math.abs(video.volume - targetVolume) > 0.001) {
 
             console.log("Restoring volume:", {
@@ -36,6 +62,15 @@ function restoreVolume(event) {
     }
 }
 
+/*
+ * Starts and/or resumes a scheduled volume fade
+ * 
+ * Volume is reduced linearly during the configured fade period.
+ * Absolute timestamps are used to avoid accumulating timing
+ * errors when interval callbacks are delayed.
+ * 
+ * @param {Object} state - Saved or newly created state
+ */
 function startFade(state) {
 
     if (fadeState?.endTime === state.endTime) {
@@ -44,12 +79,22 @@ function startFade(state) {
 
     stopFade();
 
+    // Create a shallow copy so the local fade state can be modified
+    // without changing the supplied state object.
     fadeState = { ...state };
 
+    /**
+     * Calculates and applies the current target volume based
+     * on the remaining time in the scheduled fade period.
+     *
+     * The original playback settings are captured only when
+     * the fade begins, rather than when the timer is created.
+     */
     function updateFade() {
 
         const now = Date.now();
 
+        // Do not modify the volume before the scheduled fade period.
         if (now < fadeState.startTime) {
             return;
         }
@@ -62,6 +107,8 @@ function startFade(state) {
                 return;
             }
 
+            // Capture the playback settings at the beginning of the fade
+            // so they can be restored when the timer ends.
             fadeState.startVolume = currentVideo.volume;
             fadeState.startMuted = currentVideo.muted;
 
@@ -81,6 +128,8 @@ function startFade(state) {
         const remainingTime =
             fadeState.endTime - now;
 
+        // Calculate the remaining proportion of the original volume.
+        // Clamp the ratio between 0 and 1 to maintain valid volume values.
         const ratio = Math.max(
             0, Math.min(1, remainingTime / totalTime)
         );
@@ -92,11 +141,24 @@ function startFade(state) {
         }
     }
 
+    // Schedule volume updates every 250 milliseconds.
     fadeInterval = setInterval(updateFade, 250);
 
+    // Apply the initial update immediately instead of waiting
+    // for the first interval callback.
     updateFade();
 }
 
+/**
+ * 
+ * Stops the active fade and clears its internal state.
+ * 
+ * Optionally restores the original volume and muted state.
+ * Saved state can be supplied when the page has been reloaded.
+ * 
+ * @param {boolean} restoreOriginal - Restore playback settings.
+ * @param {Object|null} savedState - Previously store play state.
+ */
 function stopFade(
     restoreOriginal = false,
     savedState = null
@@ -131,12 +193,21 @@ function stopFade(
     }
 }
 
+// Listen during the capture phase to detect media events,
+// including events that do not bubble through the DOM.
 document.addEventListener("loadedmetadata", restoreVolume, true);
 
 document.addEventListener("playing", restoreVolume, true);
 
 document.addEventListener("volumechange", restoreVolume, true);
 
+/**
+ * Receives commands from the popup and background service worker.
+ *
+ * Timer and theme operations are handled independently of video
+ * availability, allowing the extension to manage its state even
+ * while YouTube is loading or replacing the video element.
+ */
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
     if (message.action === "getTheme") {
@@ -218,6 +289,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
     console.log("Received action:", message.action);
 
+    // Handle direct playback commands that require an available video element.
+    // These actions were primarily used during development and testing.
     switch (message.action) {
 
         case "getState":
@@ -259,6 +332,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
 });
 
+/**
+ * Retrieves pending state from the background service worker
+ * when the content script is initialized.
+ */
 async function restoreFade() {
 
     try {
