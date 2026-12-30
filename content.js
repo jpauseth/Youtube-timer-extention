@@ -291,43 +291,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
     // Handle direct playback commands that require an available video element.
     // These actions were primarily used during development and testing.
-    switch (message.action) {
-
-        case "getState":
-            break;
-
-        case "pause":
-            video.pause();
-            break;
-
-        case "play":
-            video.play()
-                .then(() => {
-                    sendResponse({ success: true, paused: video.paused });
-                })
-                .catch(error => {
-                    sendResponse({ success: false, error: error.message });
-                });
-
-            return true;
-
-        case "setVolume":
-            if (Number.isFinite(message.value)) {
-                targetVolume = Math.max(0, Math.min(1, message.value));
-                video.volume = targetVolume;
-            }
-            break;
-
-        default:
-            sendResponse({ success: false, error: "Unknown action" });
-            return;
-    }
 
     sendResponse({
-        success: true,
-        paused: video.paused,
-        muted: video.muted,
-        volume: video.volume
+        success: false,
+        error: "Unknown action"
     });
 
 });

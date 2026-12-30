@@ -29,7 +29,7 @@
             "run_at": "document_idle"
         }
     ],
-    "permissions": ["storage", "alarms", "activeTab", "scripting"]
+    "permissions": ["storage", "alarms"]
 
 
 
