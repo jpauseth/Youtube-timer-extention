@@ -92,6 +92,18 @@ browser's session storage.
 
 There are no analytics or tracking services.
 
+## Testing
+
+Automated tests verify timer scheduling, fade configuration,
+timer cancellation and expiration handling using mocked
+browser APIs.
+
+Run the tests using Node.js:
+
+```bash
+node --test tests/background.test.mjs
+```
+
 ## Known limitations
 
 - The extension is designed specifically for YouTube.
