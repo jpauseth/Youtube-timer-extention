@@ -36,20 +36,15 @@ function restoreVolume(event) {
     }
 }
 
-function startFade(endTime) {
+function startFade(state) {
+
+    if (fadeState?.endTime === state.endTime) {
+        return;
+    }
 
     stopFade();
 
-    const fadeDuration = 10 * 1000;
-
-    fadeState = {
-        startTime: Math.max(
-            Date.now(),
-            endTime - fadeDuration
-        ),
-        endTime: endTime,
-        startVolume: null
-    };
+    fadeState = { ...state };
 
     function updateFade() {
 
@@ -68,6 +63,16 @@ function startFade(endTime) {
             }
 
             fadeState.startVolume = currentVideo.volume;
+            fadeState.startMuted = currentVideo.muted;
+
+            chrome.runtime.sendMessage({
+                action: "saveFadeVolume",
+                endTime: fadeState.endTime,
+                startVolume: fadeState.startVolume,
+                startMuted: fadeState.startMuted
+            }).catch(error => {
+                console.error(error.message);
+            });
         }
 
         const totalTime =
@@ -92,14 +97,19 @@ function startFade(endTime) {
     updateFade();
 }
 
-function stopFade(restoreOriginal = false) {
+function stopFade(
+    restoreOriginal = false,
+    savedState = null
+) {
 
     clearInterval(fadeInterval);
     fadeInterval = null;
 
-    if (fadeState) {
+    const state = Number.isFinite(fadeState?.startVolume)
+        ? fadeState
+        : (savedState ?? fadeState);
 
-        const originalVolume = fadeState.startVolume;
+    if (state) {
 
         fadeState = null;
         targetVolume = null;
@@ -109,9 +119,14 @@ function stopFade(restoreOriginal = false) {
         if (
             restoreOriginal &&
             video &&
-            Number.isFinite(originalVolume)
+            Number.isFinite(state.startVolume)
         ) {
-            video.volume = originalVolume;
+
+            video.volume = state.startVolume;
+
+            if (typeof state.startMuted === "boolean") {
+                video.muted = state.startMuted;
+            }
         }
     }
 }
@@ -126,7 +141,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
     if (message.action === "stopFade") {
 
-        stopFade(message.restoreOriginal === true);
+        stopFade(
+            message.restoreOriginal === true,
+            message.savedState
+        );
 
         sendResponse({ success: true });
         return;
@@ -136,21 +154,43 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message.action === "finishTimer") {
 
         const video = getVideo();
-        const wasFading = fadeState !== null;
 
         if (video) {
             video.pause();
         }
 
-        stopFade();
-
-        if (video && wasFading) {
-            video.volume = 0;
-        }
+        stopFade(true, message.savedState);
 
         sendResponse({
             success: Boolean(video)
         });
+
+        return;
+    }
+
+
+    if (message.action === "startFade") {
+
+        const state = message.fadeState;
+
+        if (
+            !state ||
+            !Number.isFinite(state.startTime) ||
+            !Number.isFinite(state.endTime) ||
+            state.endTime <= Date.now()
+        ) {
+
+            sendResponse({
+                success: false,
+                error: "Invalid fade state"
+            });
+
+            return;
+        }
+
+        startFade(state);
+
+        sendResponse({ success: true });
 
         return;
     }
@@ -192,22 +232,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
             }
             break;
 
-        case "startFade":
-
-            if (
-                !Number.isFinite(message.endTime) ||
-                message.endTime <= Date.now()
-            ) {
-                sendResponse({
-                    success: false,
-                    error: "Invalid fade duration"
-                });
-                return;
-            }
-
-            startFade(message.endTime);
-            break;
-
         default:
             sendResponse({ success: false, error: "Unknown action" });
             return;
@@ -221,3 +245,33 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     });
 
 });
+
+async function restoreFade() {
+
+    try {
+
+        const response = await chrome.runtime.sendMessage({
+            action: "getFadeState"
+        });
+
+        if (
+            response?.success &&
+            response.fadeState &&
+            !fadeState
+        ) {
+
+            startFade(response.fadeState);
+
+            console.log("Fade state restored");
+        }
+
+    } catch (error) {
+
+        console.error(
+            "Could not restore fade:",
+            error.message
+        );
+    }
+}
+
+restoreFade();

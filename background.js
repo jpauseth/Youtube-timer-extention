@@ -1,46 +1,10 @@
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+const fadeDuration = 10 * 1000;
 
-    const alarmName = `sleepTimer:${message.tabId}`;
+chrome.runtime.onMessage.addListener(
+    (message, sender, sendResponse) => {
 
-    switch (message.action) {
-
-        case "startTimer":
-
-            if (
-                !Number.isFinite(message.endTime) ||
-                message.endTime <= Date.now() ||
-                !Number.isInteger(message.tabId)
-            ) {
-                sendResponse({
-                    success: false,
-                    error: "Invalid timer parameters"
-                });
-
-                return;
-            }
-
-            chrome.tabs.sendMessage(message.tabId, {
-                action: message.fade ? "startFade" : "stopFade",
-                endTime: message.endTime,
-                restoreOriginal: true
-            })
-            .then(response => {
-
-                if (!response?.success) {
-                    throw new Error(response?.error ?? "Could not configure fade");
-                }
-
-                return chrome.alarms.create(alarmName, {
-                    when: message.endTime
-                });
-
-            })
-            .then(() => {
-                sendResponse({
-                    success: true,
-                    endTime: message.endTime
-                });
-            })
+        handleMessage(message, sender)
+            .then(sendResponse)
             .catch(error => {
                 sendResponse({
                     success: false,
@@ -48,52 +12,171 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
                 });
             });
 
-            return true;
-
-
-            
-        case "cancelTimer":
-
-            chrome.alarms.clear(alarmName)
-                .then(() => {
-                    return chrome.tabs.sendMessage(message.tabId, {
-                        action: "stopFade",
-                        restoreOriginal: true
-                    });
-                })
-                .then(() => {
-                    sendResponse({ success: true });
-                })
-                .catch(error => {
-                    sendResponse({
-                        success: false,
-                        error: error.message
-                    });
-                });
-
-            return true;
-
-
-
-        case "getTimer":
-
-            chrome.alarms.get(alarmName)
-                .then(alarm => {
-                    sendResponse({
-                        success: true,
-                        endTime: alarm?.scheduledTime ?? null
-                    });
-                })
-                .catch(error => {
-                    sendResponse({
-                        success: false,
-                        error: error.message
-                    });
-                });
-
-            return true;
+        return true;
     }
-});
+);
+
+
+async function handleMessage(message, sender) {
+
+    const tabId = sender.tab?.id ?? message.tabId;
+    const alarmName = `sleepTimer:${tabId}`;
+
+    if (!Number.isInteger(tabId)) {
+        throw new Error("Invalid tab ID");
+    }
+
+    switch (message.action) {
+
+        case "startTimer": {
+
+            if (
+                !Number.isFinite(message.endTime) ||
+                message.endTime <= Date.now()
+            ) {
+                throw new Error("Invalid timer parameters");
+            }
+
+            const oldData =
+                await chrome.storage.session.get(alarmName);
+
+            await chrome.tabs.sendMessage(tabId, {
+                action: "stopFade",
+                restoreOriginal: true,
+                savedState: oldData[alarmName]
+            });
+
+            await chrome.alarms.clear(alarmName);
+            await chrome.storage.session.remove(alarmName);
+
+            try {
+
+                if (message.fade) {
+
+                    const fadeState = {
+                        startTime: Math.max(
+                            Date.now(),
+                            message.endTime - fadeDuration
+                        ),
+                        endTime: message.endTime,
+                        startVolume: null,
+                        startMuted: null
+                    };
+
+                    await chrome.storage.session.set({
+                        [alarmName]: fadeState
+                    });
+
+                    const response =
+                        await chrome.tabs.sendMessage(tabId, {
+                            action: "startFade",
+                            fadeState: fadeState
+                        });
+
+                    if (!response?.success) {
+                        throw new Error("Could not start fade");
+                    }
+                }
+
+                await chrome.alarms.create(alarmName, {
+                    when: message.endTime
+                });
+
+            } catch (error) {
+
+                await chrome.alarms.clear(alarmName);
+                await chrome.storage.session.remove(alarmName);
+
+                await chrome.tabs.sendMessage(tabId, {
+                    action: "stopFade",
+                    restoreOriginal: true
+                }).catch(() => {});
+
+                throw error;
+            }
+
+            return {
+                success: true,
+                endTime: message.endTime
+            };
+        }
+
+
+        case "cancelTimer": {
+
+            const data =
+                await chrome.storage.session.get(alarmName);
+
+            await chrome.alarms.clear(alarmName);
+            await chrome.storage.session.remove(alarmName);
+
+            await chrome.tabs.sendMessage(tabId, {
+                action: "stopFade",
+                restoreOriginal: true,
+                savedState: data[alarmName]
+            });
+
+            return { success: true };
+        }
+
+
+        case "getTimer": {
+
+            const alarm =
+                await chrome.alarms.get(alarmName);
+
+            return {
+                success: true,
+                endTime: alarm?.scheduledTime ?? null
+            };
+        }
+
+
+        case "getFadeState": {
+
+            const data =
+                await chrome.storage.session.get(alarmName);
+
+            const state = data[alarmName];
+
+            return {
+                success: true,
+                fadeState: state?.endTime > Date.now()
+                    ? state
+                    : null
+            };
+        }
+
+
+        case "saveFadeVolume": {
+
+            const data =
+                await chrome.storage.session.get(alarmName);
+
+            const state = data[alarmName];
+
+            if (
+                state &&
+                state.endTime === message.endTime
+            ) {
+
+                state.startVolume = message.startVolume;
+                state.startMuted = message.startMuted;
+
+                await chrome.storage.session.set({
+                    [alarmName]: state
+                });
+            }
+
+            return { success: true };
+        }
+
+
+        default:
+            throw new Error("Unknown action");
+    }
+}
+
 
 chrome.alarms.onAlarm.addListener(async (alarm) => {
 
@@ -104,13 +187,23 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
     const tabId = Number(alarm.name.split(":")[1]);
 
     try {
-        const response = await chrome.tabs.sendMessage(tabId, {
-            action: "finishTimer"
+
+        const data =
+            await chrome.storage.session.get(alarm.name);
+
+        await chrome.tabs.sendMessage(tabId, {
+            action: "finishTimer",
+            savedState: data[alarm.name]
         });
 
-        console.log("Sleep timer finished:", response);
+        console.log("Sleep timer finished");
 
     } catch (error) {
-        console.error("Could not pause video:", error.message);
+
+        console.error(error.message);
+
+    } finally {
+
+        await chrome.storage.session.remove(alarm.name);
     }
 });
